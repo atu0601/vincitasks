@@ -1,8 +1,8 @@
 # Rapport de TP – CI/CD M1
 
-Nom(s) : Antoine
+Nom(s) : Antoine / Groupe 3 : Nicolas P. - Nicolas C. - Antoine
 
-Dépôt :
+Dépôt : https://github.com/atu0601/vincitasks
 
 ## Jour 1 – Contrôle des changements et premier pipeline
 - Règles de protection choisies et justification :
@@ -19,8 +19,8 @@ Dépôt :
 - Preuve du refus de push direct (capture) :
   - capture d'écran du push direct refusé : preuves/step4_push_refused.png
 - Durée du pipeline avant / après cache :
-  - Durée avant cache : 35s
-  - Durée après cache : 9s
+  - Durée avant cache : 40s 
+  - Durée après cache : 35s
 - Difficultés rencontrées : problème pour lancer l'application en local et trouver les 
 - TP 1B étape 8: durée total du job = 12s et durée de l'étape `pip install` = 3s
 - `Combien de temps s'est écoulé entre votre push et le moment où vous avez su que le test échouait ? Pourquoi cette durée est-elle 
