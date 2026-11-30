@@ -1,6 +1,7 @@
 # Rapport de TP – CI/CD M1
 
-Nom(s) :
+Nom(s) : Antoine
+
 Dépôt :
 
 ## Jour 1 – Contrôle des changements et premier pipeline
@@ -18,7 +19,7 @@ Dépôt :
 - Preuve du refus de push direct (capture) :
   - capture d'écran du push direct refusé : preuves/step4_push_refused.png
 - Durée du pipeline avant / après cache :
-- Difficultés rencontrées :
+- Difficultés rencontrées : problème pour lancer l'application en local et trouver les 
 
 ## Jour 2 – Build, versionnement et déploiement continu
 
