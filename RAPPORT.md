@@ -5,7 +5,18 @@ Dépôt :
 
 ## Jour 1 – Contrôle des changements et premier pipeline
 - Règles de protection choisies et justification :
+  - Application de la politique à la branche par défaut (main) en statut Active : garantit que ces protections sont immédiatement effectives sur l'ensemble de la branche de production.
+  - Interdiction de suppression de `main` : couvre le risque de suppression accidentelle ou malveillante de la branche de référence.
+  - Interdiction du force push (`non_fast_forward`) : couvre le risque de réécriture de l'historique partagé écrasant les commits des autres contributeurs.
+  - Pull request obligatoire : couvre le risque de modification directe et non tracée de `main`.
+  - Une approbation minimale : couvre le risque d'intégration d'une modification sans contrôle humain indépendant.
+  - Revue des code owners obligatoire (`.github/CODEOWNERS`) : couvre le risque qu'un fichier soit modifié sans l'accord de son responsable désigné.
+  - Invalidation des approbations à chaque nouveau push : couvre le risque qu'une validation donnée sur une ancienne version soit appliquée à un code différent.
+  - Résolution obligatoire des commentaires de revue : couvre le risque qu'une remarque non traitée soit ignorée lors du merge.
+  - Approbation supplémentaire pour les changements non attribués : couvre le risque qu'une modification dont l'auteur n'est pas identifié passe inaperçue.
+  - Aucun contournement autorisé (`bypass_actors` vide) : couvre le risque qu'un compte privilégié outrepasse les contrôles de la branche.
 - Preuve du refus de push direct (capture) :
+  - capture d'écran du push direct refusé : preuves/step4_push_refused.png
 - Durée du pipeline avant / après cache :
 - Difficultés rencontrées :
 
