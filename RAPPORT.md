@@ -19,8 +19,8 @@ Dépôt :
 - Preuve du refus de push direct (capture) :
   - capture d'écran du push direct refusé : preuves/step4_push_refused.png
 - Durée du pipeline avant / après cache :
-  - Durée avant cache :
-  - Durée après cache :
+  - Durée avant cache : 35s
+  - Durée après cache : 9s
 - Difficultés rencontrées : problème pour lancer l'application en local et trouver les 
 - TP 1B étape 8: durée total du job = 12s et durée de l'étape `pip install` = 3s
 - `Combien de temps s'est écoulé entre votre push et le moment où vous avez su que le test échouait ? Pourquoi cette durée est-elle 
