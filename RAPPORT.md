@@ -19,8 +19,12 @@ Dépôt :
 - Preuve du refus de push direct (capture) :
   - capture d'écran du push direct refusé : preuves/step4_push_refused.png
 - Durée du pipeline avant / après cache :
+  - Durée avant cache :
+  - Durée après cache :
 - Difficultés rencontrées : problème pour lancer l'application en local et trouver les 
-
+- TP 1B étape 8: durée total du job = 12s et durée de l'étape `pip install` = 3s
+- `Combien de temps s'est écoulé entre votre push et le moment où vous avez su que le test échouait ? Pourquoi cette durée est-elle 
+  importante pour l'équipe ?` CI #4 (a006b09) : push à 15:35:07, échec de pytest à 15:35:29 et run passé en failure à 15:35:31, soit 22 s jusqu'à l'échec du test / 24 s jusqu'au statut visible. Ce délai est important car il mesure la boucle de retour : à moins d'une minute je corrige avec le contexte encore frais, la PR reste bloquée peu de temps et l'équipe limite conflits, attente et contournement des checks.
 ## Jour 2 – Build, versionnement et déploiement continu
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
