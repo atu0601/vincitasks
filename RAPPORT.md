@@ -26,6 +26,11 @@ Dépôt : https://github.com/atu0601/vincitasks
 - `Combien de temps s'est écoulé entre votre push et le moment où vous avez su que le test échouait ? Pourquoi cette durée est-elle 
   importante pour l'équipe ?` CI #4 (a006b09) : push à 15:35:07, échec de pytest à 15:35:29 et run passé en failure à 15:35:31, soit 22 s jusqu'à l'échec du test / 24 s jusqu'au statut visible. Ce délai est important car il mesure la boucle de retour : à moins d'une minute je corrige avec le contexte encore frais, la PR reste bloquée peu de temps et l'équipe limite conflits, attente et contournement des checks.
 ## Jour 2 – Build, versionnement et déploiement continu
+La différence entre un tag et un digest : 
+- Un tag est une référence textuelle et mutable (comme 1.0.0) servant à identifier facilement une version, mais qui peut être réassignée 
+à une image différente à tout moment. 
+- Un digest est une empreinte cryptographique (sha256) unique et strictement immuable calculée à partir du contenu exact de l'image, 
+garantissant qu'elle ne changera jamais.
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
