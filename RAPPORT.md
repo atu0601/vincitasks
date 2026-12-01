@@ -32,6 +32,9 @@ La différence entre un tag et un digest :
 - Un digest est une empreinte cryptographique (sha256) unique et strictement immuable calculée à partir du contenu exact de l'image, 
 garantissant qu'elle ne changera jamais.
 
+Justifiez dans le rapport pourquoi c'est un incrément mineur
+- Selon la spécification du versionnement sémantique (SemVer : MAJEUR.MINEUR.CORRECTIF), l'ajout du champ « priorité » constitue une 
+nouvelle fonctionnalité apportée à l'application sans casser la compatibilité ascendante (aucun breaking change pour les clients existants). Il s'agit donc typiquement d'un incrément mineur, justifiant le passage de la version 1.0.0 à 1.1.0.
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
