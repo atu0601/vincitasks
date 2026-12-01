@@ -2,49 +2,46 @@ name: CD
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - 'v*.*.*'
+    branches: [main]
+    tags: ["v*.*.*"]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   image:
     runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      image: ${{ steps.ref.outputs.image }}
+
     permissions:
       contents: read
       packages: write
-    outputs:
-      version: ${{ steps.meta.outputs.version }}
-      image_ref: ghcr.io/${{ steps.repo.outputs.repo }}@${{ steps.build.outputs.digest }}
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Lowercase repository name
-        id: repo
-        run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker metadata
+      - name: Calcul des tags
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ steps.repo.outputs.repo }}
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha
             type=semver,pattern={{version}}
 
-      - name: Build and push Docker image
+      - name: Build et push
         id: build
         uses: docker/build-push-action@v6
         with:
@@ -57,33 +54,36 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Référence immuable de l'image
+        id: ref
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "image=${REGISTRY}/${GITHUB_REPOSITORY,,}@${DIGEST}" >> "$GITHUB_OUTPUT"
+
   deploy-recette:
     needs: image
     runs-on: ubuntu-latest
+
     environment: recette
+
     permissions:
       contents: read
       packages: read
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+      - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy
-        run: bash scripts/deploy.sh recette ${{ needs.image.outputs.image_ref }}
+      - name: Déploiement
+        run: bash scripts/deploy.sh recette "${{ needs.image.outputs.image }}"
 
-      - name: Smoke test
-        run: |
-          curl --fail --retry 10 --retry-delay 2 \
-            --retry-all-errors --max-time 5 \
-            http://127.0.0.1:8000/health
+      - name: Test de fumée
+        run: bash scripts/smoke-test.sh "${{ needs.image.outputs.version }}"
 
   deploy-production:
     needs: [image, deploy-recette]
@@ -94,26 +94,33 @@ jobs:
       packages: read
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+      - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy
-        run: bash scripts/deploy.sh production ${{ needs.image.outputs.image_ref }}
+      - name: Déploiement
+        run: bash scripts/deploy.sh production "${{ needs.image.outputs.image }}"
 
-      - name: Smoke test
-        run: bash scripts/smoke-test.sh ${{ needs.image.outputs.version }}
+      - name: Test de fumée
+        run: bash scripts/smoke-test.sh "${{ needs.image.outputs.version }}"
 
-      - name: Write summary
+      - name: Résumé de déploiement
+        env:
+          IMAGE: ${{ needs.image.outputs.image }}
+          VERSION: ${{ needs.image.outputs.version }}
+          COMMIT: ${{ github.sha }}
+          AUTHOR: ${{ github.actor }}
         run: |
-          echo "### 🚀 Résumé du déploiement en Production" >> $GITHUB_STEP_SUMMARY
-          echo "- **Image :** \`${{ needs.image.outputs.image_ref }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Version :** \`${{ needs.image.outputs.version }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Commit :** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Auteur :** \`${{ github.actor }}\`" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Déploiement en production"
+            echo "| Champ | Valeur |"
+            echo "|---|---|"
+            echo "| Image | \`${IMAGE}\` |"
+            echo "| Version | ${VERSION} |"
+            echo "| Commit | ${COMMIT} |"
+            echo "| Auteur | ${AUTHOR} |"
+          } >> "$GITHUB_STEP_SUMMARY"
