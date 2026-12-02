@@ -1,0 +1,73 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version de l’image à restaurer (ex: 1.0.0 ou sha-xxxxxxx)'
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Rollback Production
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Lowercase repository name
+        id: repo
+        run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Valider la version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "${VERSION}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Version invalide : ${VERSION}"
+            exit 1
+          fi
+
+      - name: Pull image (échec explicite si absente)
+        env:
+          IMAGE: ghcr.io/${{ steps.repo.outputs.repo }}:${{ inputs.version }}
+        run: |
+          echo "Recherche de l'image ${IMAGE}..."
+          if ! docker pull "${IMAGE}"; then
+            echo "::error::L'image ${IMAGE} est introuvable sur GHCR. Annulation du rollback."
+            exit 1
+          fi
+
+      - name: Deploy
+        env:
+          IMAGE: ghcr.io/${{ steps.repo.outputs.repo }}:${{ inputs.version }}
+        run: bash scripts/deploy.sh production "${IMAGE}"
+
+      - name: Smoke test
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/smoke-test.sh "${VERSION}"
+
+      - name: Write summary
+        if: always()
+        env:
+          VERSION: ${{ inputs.version }}
+          IMAGE: ghcr.io/${{ steps.repo.outputs.repo }}:${{ inputs.version }}
+        run: |
+          echo "### ⚠️ Résultat du Rollback en Production" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Version ciblée :** \`${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image :** \`${IMAGE}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Déclenché par :** \`${{ github.actor }}\`" >> "$GITHUB_STEP_SUMMARY"
