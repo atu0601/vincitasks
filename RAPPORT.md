@@ -35,6 +35,12 @@ garantissant qu'elle ne changera jamais.
 Justifiez dans le rapport pourquoi c'est un incrément mineur
 - Selon la spécification du versionnement sémantique (SemVer : MAJEUR.MINEUR.CORRECTIF), l'ajout du champ « priorité » constitue une 
 nouvelle fonctionnalité apportée à l'application sans casser la compatibilité ascendante (aucun breaking change pour les clients existants). Il s'agit donc typiquement d'un incrément mineur, justifiant le passage de la version 1.0.0 à 1.1.0.
+
+TP 2C étape 10 : votre temps de restauration mesuré, et deux idées pour le réduire.
+- Temps de restauration mesuré : 1 min 30 s
+- Deux idées pour le réduire :
+  1. Optimiser le processus de déploiement en utilisant des images Docker plus légères et en réduisant le nombre d'étapes dans le script de déploiement.
+  2. Mettre en place un mécanisme de déploiement incrémental ou de rollback partiel, permettant de ne restaurer que les composants nécessaires plutôt que l'ensemble de l'application, réduisant ainsi le temps total de restauration.
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
