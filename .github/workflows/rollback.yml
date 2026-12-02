@@ -13,6 +13,12 @@ jobs:
     name: Rollback Production
     runs-on: ubuntu-latest
     environment: production
+
+    env:
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
+      STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
+
     permissions:
       contents: read
       packages: read
