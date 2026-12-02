@@ -1,28 +1,28 @@
 name: Security
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   secrets:
     name: Secrets (gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Scan complet de l'historique
-        run: |
-          docker run --rm \
-            -v "$PWD:/repo" \
-            -w /repo \
-            ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            git --log-opts="--all" -v --redact
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.0
+          GITLEAKS_ENABLE_COMMENTS: false
