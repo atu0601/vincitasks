@@ -14,17 +14,19 @@ ENV APP_VERSION=${APP_VERSION} \
     PYTHONUNBUFFERED=1 \
     VINCITASKS_DB=/tmp/vincitasks.db
 
-WORKDIR /app
 
 COPY --from=build /install /usr/local
 
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --uid 10001 --no-create-home appuser
+USER 10001
+
+WORKDIR /app
 COPY app/ app/
-
 COPY wsgi.py .
-
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
-
-USER appuser
 
 EXPOSE 8000
 
