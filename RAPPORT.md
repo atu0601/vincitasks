@@ -149,3 +149,4 @@ Réécrire l'historique Git est une action d'**hygiène de code secondaire**. El
 **Bilan** : 9 règles sur 10 ont un contrôle automatisé, **R9 n'est pas couverte**. Les principaux risques résiduels : le scan d'image et le SBOM ne sont pas liés à l'image réellement publiée (R5, R6), Semgrep ne bloque pas (R4), et la révocation des secrets reste manuelle (R1).
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
+Fais avec le repo de Nicolas C. : https://github.com/Phrast/vincitasks
